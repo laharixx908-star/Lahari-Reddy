@@ -6,10 +6,12 @@ const navItems = [
   { label: "Home", href: "#home" },
   { label: "Projects", href: "#projects" },
   { label: "Skills", href: "#skills" },
+  { label: "Experience", href: "#experience"},
+  { label: "Gallery", href: "#gallery" },
   { label: "Hobbies", href: "#hobbies" },
   { label: "Future Goals", href: "#goals" },
   { label: "Journey", href: "#journey" },
-  { label: "Blog", href: "/blog" },
+  { label: "Blog", href: "#blog" },
 ];
 
 function useScrollReveal(active: boolean = true) {
