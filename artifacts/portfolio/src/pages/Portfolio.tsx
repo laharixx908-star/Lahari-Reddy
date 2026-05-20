@@ -9,6 +9,7 @@ const navItems = [
   { label: "Hobbies", href: "#hobbies" },
   { label: "Future Goals", href: "#goals" },
   { label: "Journey", href: "#journey" },
+  { label: "Blog", href: "/blog" },
 ];
 
 function useScrollReveal(active: boolean = true) {
@@ -411,7 +412,7 @@ function Navbar({ dark, toggleDark }: { dark: boolean; toggleDark: () => void })
         </button>
         <div style={{ display: "flex", alignItems: "center", flex: 1, flexWrap: "nowrap", overflowX: "auto", justifyContent: "center", scrollbarWidth: "none" }}>
           {navItems.map((item) => (
-            <button key={item.label} className="nav-link" onClick={() => scrollTo(item.href)} style={{ whiteSpace: "nowrap", fontSize: "0.68rem", padding: "0.25rem 0.5rem" }}>
+            <button key={item.label} className="nav-link" onClick={() => item.href.startsWith("/") ? window.location.href = item.href : scrollTo(item.href)} style={{ whiteSpace: "nowrap", fontSize: "0.68rem", padding: "0.25rem 0.5rem" }}>
               {item.label}
             </button>
           ))}
@@ -427,6 +428,14 @@ function Navbar({ dark, toggleDark }: { dark: boolean; toggleDark: () => void })
 function Hero({ visible = false }: { visible?: boolean }) {
   const [emailModal, setEmailModal] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [profileImg, setProfileImg] = useState(`${BASE}/profile.jpeg`); 
+
+  useEffect(() => {
+    import("@/lib/supabase").then(({ supabase }) => {
+      supabase.from("site_settings").select("value").eq("key", "profile_image_url").single()
+        .then(({ data }) => { if (data?.value) setProfileImg(data.value); });
+    });
+  }, []);
   return (
     <section id="home" style={{ minHeight: "100vh", display: "flex", alignItems: "center", paddingTop: "58px", position: "relative", overflow: "hidden" }}>
       <div style={{ position: "absolute", bottom: "0", left: "0", right: "0", fontFamily: "var(--app-font-serif)", fontSize: "clamp(6rem, 18vw, 14rem)", fontWeight: 700, color: "var(--foreground)", opacity: 0.04, letterSpacing: "0.05em", textAlign: "center", lineHeight: 1, pointerEvents: "none", userSelect: "none" }}>
@@ -457,7 +466,7 @@ function Hero({ visible = false }: { visible?: boolean }) {
         </div>
         <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", opacity: visible ? 1 : 0, transform: visible ? "translateX(0)" : "translateX(60px)", transition: "opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s" }}>
           <div style={{ width: "clamp(160px, 40vw, 340px)", height: "clamp(160px, 40vw, 340px)", borderRadius: "50%", overflow: "hidden", border: "3px solid var(--primary)", background: "#ede0da", position: "relative", zIndex: 1 }}>
-            <img src={`${BASE}/profile.jpeg`} alt="Sai Lahari Reddy" style={{ width: "100%", height: "133%", objectFit: "cover", objectPosition: "top center", display: "block" }} />
+            <img src={profileImg} alt="Sai Lahari Reddy" style={{ width: "100%", height: "133%", objectFit: "cover", objectPosition: "top center", display: "block" }} />
           </div>
         </div>
       </div>
@@ -651,37 +660,20 @@ function Experience() {
   const [certModal, setCertModal] = useState(false);
   const [dbExperience, setDbExperience] = useState<{id:string; role:string; company:string; duration:string; description:string}[]>([]);
   const certUrl = `${BASE}/hackforge-certificate.png`;
+
   useEffect(() => {
     import("@/lib/supabase").then(({ supabase }) => {
       supabase.from("experience").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setDbExperience(data); });
+        .then(({ data }) => { if (data) setDbExperience(data); });
     });
   }, []);
+
   return (
-    <section id="experience" style={{ padding: "5rem 1.5rem", background: "var(--surface)", position: "relative" }}>
-      <div className="reveal" style={{ maxWidth: "720px", margin: "0 auto", position: "relative", zIndex: 1 }}>
+    <section id="experience" style={{ padding: "5rem 1.5rem", background: "var(--surface)" }}>
+      <div className="reveal" style={{ maxWidth: "720px", margin: "0 auto" }}>
         <p className="label-upper" style={{ textAlign: "center", marginBottom: "1.5rem" }}>Professional Path</p>
         <h2 className="section-title" style={{ textAlign: "center", marginBottom: "3rem" }}>Experience</h2>
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <div className="card" style={{ background: "var(--background)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.75rem", flexWrap: "wrap" }}>
-              <div style={{ width: "5px", height: "5px", borderRadius: "50%", background: "var(--primary)", flexShrink: 0 }}></div>
-              <h3 style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.05rem", fontWeight: 400, color: "var(--foreground)", margin: 0 }}>EvolveX Intern</h3>
-              <span className="highlight-badge">Full Stack Dev</span>
-            </div>
-            <p style={{ color: "var(--foreground)", fontSize: "0.87rem", lineHeight: 1.7, margin: 0, paddingLeft: "1.25rem" }}>Currently working on building and improving web applications while gaining practical experience.</p>
-          </div>
-          <div className="card" style={{ background: "var(--background)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.75rem" }}>
-              <div style={{ width: "5px", height: "5px", borderRadius: "50%", background: "var(--primary)", flexShrink: 0 }}></div>
-              <h3 style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.05rem", fontWeight: 400, color: "var(--foreground)", margin: 0 }}>Hackforge Hackathon Participant</h3>
-            </div>
-            <p style={{ color: "var(--muted-fg)", fontSize: "0.87rem", lineHeight: 1.7, margin: 0, paddingLeft: "1.25rem" }}>Participated in HackForge Hackathon, a 48-hour hackathon conducted by StudentForge at CMR Institute of Technology.</p>
-            <div style={{ paddingLeft: "1.25rem", marginTop: "0.875rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-              <button className="btn-text" onClick={() => setCertModal(true)}>View Certificate</button>
-              <button className="btn-primary" style={{ fontSize: "0.72rem", padding: "0.45rem 1.1rem" }} onClick={() => scrollTo("#projects")}>View Project</button>
-            </div>
-          </div>
           {dbExperience.map(exp => (
             <div key={exp.id} className="card" style={{ background: "var(--background)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.75rem", flexWrap: "wrap" }}>
@@ -690,8 +682,16 @@ function Experience() {
                 {exp.duration && <span className="highlight-badge">{exp.duration}</span>}
               </div>
               <p style={{ color: "var(--muted-fg)", fontSize: "0.87rem", lineHeight: 1.7, margin: 0, paddingLeft: "1.25rem" }}>{exp.description}</p>
+              {exp.company?.toLowerCase().includes("hackforge") && (
+                <div style={{ paddingLeft: "1.25rem", marginTop: "0.875rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+                  <button className="btn-text" onClick={() => setCertModal(true)}>View Certificate</button>
+                </div>
+              )}
             </div>
           ))}
+          {dbExperience.length === 0 && (
+            <p style={{ color: "var(--muted-fg)", textAlign: "center", padding: "2rem" }}>No experience entries yet.</p>
+          )}
         </div>
       </div>
       {certModal && <Modal title="Hackforge Certificate" imageUrl={certUrl} onClose={() => setCertModal(false)} />}
@@ -929,6 +929,40 @@ function BelowHeroWrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
+function Gallery() {
+  const [images, setImages] = useState<{id:string; title:string; category:string; image_url:string}[]>([]);
+
+  useEffect(() => {
+    import("@/lib/supabase").then(({ supabase }) => {
+      supabase.from("gallery").select("*").order("order_index")
+        .then(({ data }) => { if (data && data.length > 0) setImages(data); });
+    });
+  }, []);
+
+  if (images.length === 0) return null;
+
+  return (
+    <section id="gallery" style={{ padding: "5rem 1.5rem" }}>
+      <div className="reveal" style={{ maxWidth: "1000px", margin: "0 auto" }}>
+        <p className="label-upper" style={{ textAlign: "center", marginBottom: "1.5rem" }}>Captured Moments</p>
+        <h2 className="section-title" style={{ textAlign: "center", marginBottom: "3rem" }}>Gallery</h2>
+        <div style={{ columns: "3 200px", gap: "1rem" }}>
+          {images.map(img => (
+            <div key={img.id} style={{ breakInside: "avoid", marginBottom: "1rem", borderRadius: "12px", overflow: "hidden", border: "0.5px solid var(--border-color)" }}>
+              <img src={img.image_url} alt={img.title} style={{ width: "100%", display: "block" }} />
+              {img.title && (
+                <div style={{ padding: "0.625rem 0.875rem", background: "var(--surface)" }}>
+                  <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--muted-fg)" }}>{img.title}</p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Portfolio() {
   const [dark, setDark] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
@@ -951,6 +985,7 @@ export default function Portfolio() {
         <Projects />
         <Skills />
         <Experience />
+        <Gallery /> 
         <Hobbies />
         <FutureGoals />
         <Journey />

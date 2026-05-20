@@ -1,12 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import AdminShell from "@/lib/AdminShell";
 import { T, inputStyle, labelStyle, cardStyle, btnPrimary, btnSecondary, btnDanger } from "@/lib/adminTheme";
 
-type Tab = "hero" | "about" | "journey" | "goals" | "hobbies";
+type Tab = "hero" | "about" | "journey" | "goals" | "hobbies" | "media";
 
 export default function AdminContent() {
   const [tab, setTab] = useState<Tab>("hero");
+
+  const [profileUrl, setProfileUrl]   = useState("");
+  const [profileFile, setProfileFile] = useState<File | null>(null);
+  const [profilePreview, setProfilePreview] = useState<string | null>(null);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const profileFileRef = useRef<HTMLInputElement>(null);
 
   const [hero, setHero]     = useState({ name: "", tagline: "", subtitle: "", email: "", github_url: "", linkedin_url: "" });
   const [heroId, setHeroId] = useState<string | null>(null);
@@ -30,6 +36,7 @@ export default function AdminContent() {
     supabase.from("journey").select("*").order("order_index").then(({ data }) => { if (data?.length) setJourney(data); });
     supabase.from("future_goals").select("*").order("order_index").then(({ data }) => { if (data?.length) setGoals(data); });
     supabase.from("hobbies").select("*").order("order_index").then(({ data }) => { if (data?.length) setHobbies(data); });
+    supabase.from("site_settings").select("*").eq("key", "profile_image_url").single().then(({ data }) => { if (data?.value) setProfileUrl(data.value); });
   }, []);
 
   const saveHero = async () => {
@@ -81,6 +88,7 @@ export default function AdminContent() {
     { key: "journey", label: "Journey" },
     { key: "goals",   label: "Goals"   },
     { key: "hobbies", label: "Hobbies" },
+    { key: "media", label: "📸 Photo" },
   ];
 
   const tabBtn = (t: Tab) => ({
@@ -233,7 +241,58 @@ export default function AdminContent() {
           </div>
         </div>
       )}
+      {tab === "media" && (
+  <div style={cardStyle}>
+    <p style={{ fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", color: T.textMuted, marginBottom: "1.25rem" }}>Profile Picture</p>
 
+    {/* Current photo */}
+    <div style={{ marginBottom: "1.25rem" }}>
+      <p style={labelStyle}>Current Photo</p>
+      <img
+        src={profilePreview || profileUrl || "/profile.jpeg"}
+        alt="Current profile"
+        style={{ width: "120px", height: "120px", borderRadius: "50%", objectFit: "cover", border: `2px solid ${T.purpleBorder}`, display: "block" }}
+      />
+    </div>
+
+    {/* Upload new */}
+    <div
+      onClick={() => profileFileRef.current?.click()}
+      style={{ border: `1.5px dashed ${T.purpleBorder}`, borderRadius: "10px", padding: "1.5rem", textAlign: "center", cursor: "pointer", marginBottom: "1rem" }}
+    >
+      <p style={{ color: T.textMuted, margin: 0, fontSize: "0.875rem" }}>Click to choose a new photo</p>
+      <input ref={profileFileRef} type="file" accept="image/*" style={{ display: "none" }}
+        onChange={e => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          setProfileFile(f);
+          setProfilePreview(URL.createObjectURL(f));
+        }}
+      />
+    </div>
+
+    <button
+      disabled={profileSaving || !profileFile}
+      onClick={async () => {
+        if (!profileFile) return;
+        setProfileSaving(true);
+        const ext  = profileFile.name.split(".").pop();
+        const path = `profile/profile-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("portfolio-media").upload(path, profileFile);
+        if (upErr) { alert("Upload failed: " + upErr.message); setProfileSaving(false); return; }
+        const { data: { publicUrl } } = supabase.storage.from("portfolio-media").getPublicUrl(path);
+        await supabase.from("site_settings").update({ value: publicUrl, updated_at: new Date().toISOString() }).eq("key", "profile_image_url");
+        setProfileUrl(publicUrl);
+        setProfileFile(null);
+        setProfileSaving(false);
+        alert("Profile photo updated! Refresh your portfolio to see it.");
+      }}
+      style={{ ...btnPrimary, opacity: profileSaving || !profileFile ? 0.5 : 1, cursor: profileSaving || !profileFile ? "not-allowed" : "pointer" }}
+    >
+      {profileSaving ? "Uploading..." : "Update Photo"}
+    </button>
+  </div>
+)}
     </AdminShell>
   );
 }
