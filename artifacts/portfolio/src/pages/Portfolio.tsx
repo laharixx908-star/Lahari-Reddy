@@ -365,65 +365,39 @@ function About() {
 
 function Projects() {
   const [activeModal, setActiveModal] = useState<null | { title: string; content?: string | string[]; images?: string[]; videoUrl?: string }>(null);
-  const [dbProjects, setDbProjects] = useState<{id:string; title:string; short_desc:string; tag:string; link:string; link_label:string; status:string}[]>([]);
+  const [dbProjects, setDbProjects] = useState<{id:string; title:string; short_desc:string; tag:string; link:string; link_label:string; status:string; logo_url:string}[]>([]);
+
   useEffect(() => {
     import("@/lib/supabase").then(({ supabase }) => {
       supabase.from("projects").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setDbProjects(data); });
+        .then(({ data }) => { if (data) setDbProjects(data); });
     });
   }, []);
-  const mindMateDesc = ["A platform designed to support students who experience emotional imbalance or frequent mood swings. The platform provides an AI companion that listens and offers supportive guidance, along with tasks and activities that help users build healthier habits and improve their emotional well-being."];
-  const lineFollowerDesc = ["A line follower robot is an autonomous mobile system designed to detect and follow a predefined path, usually a black line on a white surface. This project uses DC motors for movement and basic sensors to guide navigation.", "The robot operates using infrared (IR) sensors that continuously detect the line's position. Based on sensor input, a microcontroller processes the data and controls the DC motors accordingly.", "This project demonstrates fundamental concepts of robotics such as sensor integration, motor control, and real-time decision-making."];
-  const lfImages = [`${BASE}/lf1.jpeg`, `${BASE}/lf2.jpeg`, `${BASE}/lf3.jpeg`];
-  const staticProjects = [
-    { tag: "Hardware", tagColor: "#f5ede8", tagText: "#8a4a3a", tagBorder: "#d4a090", iconBg: "#2a1a14", iconColor: "#fdf8f6", icon: <Cpu size={22} />, title: "Line Follower Robot", shortDesc: "An autonomous mobile system that detects and follows a predefined path using DC motors and IR sensors.", descPoints: undefined, actions: [{ label: "View more details", type: "text", onClick: () => setActiveModal({ title: "Line Follower Robot", content: lineFollowerDesc }) }, { label: "View Project", type: "primary", onClick: () => setActiveModal({ title: "Line Follower Robot — Build", images: lfImages, videoUrl: `${BASE}/lf-video.mp4` }) }] },
-    { tag: "AI · Wellness", tagColor: "#eafaf0", tagText: "#1e7a4a", tagBorder: "#a0d4b8", iconBg: "#fdeef0", iconColor: "#c0706a", icon: <Heart size={22} />, title: "Mind-Mate", shortDesc: "A platform designed to support students who experience emotional imbalance or frequent mood swings — powered by an AI companion and a rewards system.", descPoints: undefined, actions: [{ label: "View more details", type: "text", onClick: () => setActiveModal({ title: "Mind-Mate", content: mindMateDesc }) }, { label: "Visit Project", type: "primary-link", href: "https://mind-mate-orpin.vercel.app/" }] },
-    { tag: "Upcoming", tagColor: "#f5f5f5", tagText: "#4a4a4a", tagBorder: "#d0d0d0", iconBg: "#2a1a14", iconColor: "#fdf8f6", icon: <ShieldCheck size={22} />, title: "Velora", shortDesc: null, descPoints: ["Explores women's safety and how technology can create safer environments.", "A wearable safety concept designed as a stylish accessory that enables instant emergency alerts."], actions: [{ label: "Coming Soon", type: "muted", onClick: undefined }] },
-  ];
+
   return (
     <section id="projects" style={{ padding: "5rem 1.5rem", background: "var(--surface)" }}>
       <div className="reveal" style={{ maxWidth: "1000px", margin: "0 auto" }}>
         <p className="label-upper" style={{ textAlign: "center", marginBottom: "1.5rem" }}>Work</p>
         <h2 className="section-title" style={{ textAlign: "center", marginBottom: "3rem" }}>Projects</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1.25rem" }}>
-          {staticProjects.map((project) => (
-            <div key={project.title} className="card" style={{ display: "flex", flexDirection: "column", gap: "1rem", background: "var(--background)" }}>
-              <span style={{ alignSelf: "flex-start", background: project.tagColor, color: project.tagText, border: `1px solid ${project.tagBorder}`, borderRadius: "999px", padding: "0.25rem 0.875rem", fontSize: "0.68rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>{project.tag}</span>
-              <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                <div style={{ width: "52px", height: "52px", borderRadius: "14px", background: project.iconBg, color: project.iconColor, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{project.icon}</div>
-                <h3 style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.3rem", fontWeight: 400, color: "var(--foreground)", margin: 0 }}>{project.title}</h3>
-              </div>
-              <hr className="divider" />
-              {project.descPoints ? (
-                <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "0.6rem", flex: 1 }}>
-                  {project.descPoints.map((pt, i) => (<li key={i} style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}><span style={{ color: "var(--primary)", marginTop: "0.35rem", flexShrink: 0, fontSize: "0.65rem" }}>—</span><p style={{ color: "var(--foreground)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0 }}>{pt}</p></li>))}
-                </ul>
-              ) : (
-                <p style={{ color: "var(--muted-fg)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0, flex: 1 }}>{project.shortDesc}</p>
-              )}
-              <div style={{ display: "flex", gap: "0.625rem", alignItems: "center", flexWrap: "wrap", marginTop: "auto", paddingTop: "0.375rem" }}>
-                {project.actions.map((action, i) => {
-                  if (action.type === "text") return <button key={i} className="btn-text" onClick={action.onClick}>{action.label}</button>;
-                  if (action.type === "primary") return <button key={i} className="btn-primary" style={{ fontSize: "0.72rem", padding: "0.45rem 1.1rem" }} onClick={action.onClick}>{action.label}</button>;
-                  if (action.type === "primary-link") return <a key={i} href={(action as any).href} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ fontSize: "0.72rem", padding: "0.45rem 1.1rem" }}>{action.label}</a>;
-                  if (action.type === "muted") return <span key={i} style={{ fontSize: "0.75rem", color: "var(--muted-fg)", letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>{action.label}</span>;
-                  return null;
-                })}
-              </div>
-            </div>
-          ))}
           {dbProjects.map((proj) => (
             <div key={proj.id} className="card" style={{ display: "flex", flexDirection: "column", gap: "1rem", background: "var(--background)" }}>
               <span style={{ alignSelf: "flex-start", background: "#f5ede8", color: "#8a4a3a", border: "1px solid #d4a090", borderRadius: "999px", padding: "0.25rem 0.875rem", fontSize: "0.68rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>{proj.tag || "Project"}</span>
-              <h3 style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.3rem", fontWeight: 400, color: "var(--foreground)", margin: 0 }}>{proj.title}</h3>
+              <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                {proj.logo_url
+                  ? <img src={proj.logo_url} alt={proj.title} style={{ width: "52px", height: "52px", borderRadius: "14px", objectFit: "cover", flexShrink: 0 }} />
+                  : <div style={{ width: "52px", height: "52px", borderRadius: "14px", background: "#2a1a14", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: "1.25rem" }}>🚀</div>
+                }
+                <h3 style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.3rem", fontWeight: 400, color: "var(--foreground)", margin: 0 }}>{proj.title}</h3>
+              </div>
               <hr className="divider" />
               <p style={{ color: "var(--muted-fg)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0, flex: 1 }}>{proj.short_desc}</p>
               <div style={{ marginTop: "auto", paddingTop: "0.375rem" }}>
-                {proj.status === "upcoming" ? (
-                  <span style={{ fontSize: "0.75rem", color: "var(--muted-fg)", letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>Coming Soon</span>
-                ) : proj.link ? (
-                  <a href={proj.link} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ fontSize: "0.72rem", padding: "0.45rem 1.1rem" }}>{proj.link_label || "Visit Project"}</a>
-                ) : null}
+                {proj.status === "upcoming"
+                  ? <span style={{ fontSize: "0.75rem", color: "var(--muted-fg)", letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>Coming Soon</span>
+                  : proj.link
+                    ? <a href={proj.link} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ fontSize: "0.72rem", padding: "0.45rem 1.1rem" }}>{proj.link_label || "Visit Project"}</a>
+                    : null}
               </div>
             </div>
           ))}
