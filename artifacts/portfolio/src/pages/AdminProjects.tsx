@@ -4,7 +4,7 @@ import AdminShell from "@/lib/AdminShell";
 import { T, inputStyle, labelStyle, cardStyle, btnPrimary, btnSecondary, btnDanger } from "@/lib/adminTheme";
 
 type Project = { id: string; title: string; short_desc: string; tag: string; link: string; link_label: string; status: string; order_index: number };
-const empty = { title: "", short_desc: "", tag: "", tag_color: "#f5ede8", tag_text_color: "#8a4a3a", link: "", link_label: "Visit Project", status: "active", order_index: 0 };
+const empty = { title: "", short_desc: "", tag: "", tag_color: "#f5ede8", tag_text_color: "#8a4a3a", link: "", link_label: "Visit Project", status: "active", order_index: 0, logo_url: "" };
 
 export default function AdminProjects() {
   const [list, setList]           = useState<Project[]>([]);
@@ -70,6 +70,15 @@ export default function AdminProjects() {
             <label style={labelStyle}>Button Label</label>
             <input type="text" value={form.link_label} onChange={e => setForm({ ...form, link_label: e.target.value })} style={inputStyle} />
           </div>
+          // logo 
+          <div>
+            <label style={labelStyle}>Logo / Icon URL (optional)</label>
+            <input type="text" value={form.logo_url || ""} onChange={e => setForm({ ...form, logo_url: e.target.value })} placeholder="https://... or leave empty" style={inputStyle} />
+            {form.logo_url && (
+              <img src={form.logo_url} alt="logo preview" style={{ width: "40px", height: "40px", borderRadius: "8px", objectFit: "cover", marginTop: "0.5rem", border: `0.5px solid ${T.purpleBorder}` }} />
+            )}
+          </div>
+          // till here
           <div>
             <label style={labelStyle}>Status</label>
             <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}

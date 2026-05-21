@@ -589,20 +589,25 @@ function Projects() {
             </div>
           ))}
           {dbProjects.map((proj) => (
-            <div key={proj.id} className="card" style={{ display: "flex", flexDirection: "column", gap: "1rem", background: "var(--background)" }}>
-              <span style={{ alignSelf: "flex-start", background: "#f5ede8", color: "#8a4a3a", border: "1px solid #d4a090", borderRadius: "999px", padding: "0.25rem 0.875rem", fontSize: "0.68rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>{proj.tag || "Project"}</span>
-              <h3 style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.3rem", fontWeight: 400, color: "var(--foreground)", margin: 0 }}>{proj.title}</h3>
-              <hr className="divider" />
-              <p style={{ color: "var(--muted-fg)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0, flex: 1 }}>{proj.short_desc}</p>
-              <div style={{ marginTop: "auto", paddingTop: "0.375rem" }}>
-                {proj.status === "upcoming" ? (
-                  <span style={{ fontSize: "0.75rem", color: "var(--muted-fg)", letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>Coming Soon</span>
-                ) : proj.link ? (
-                  <a href={proj.link} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ fontSize: "0.72rem", padding: "0.45rem 1.1rem" }}>{proj.link_label || "Visit Project"}</a>
-                ) : null}
-              </div>
-            </div>
-          ))}
+  <div key={proj.id} className="card" style={{ display: "flex", flexDirection: "column", gap: "1rem", background: "var(--background)" }}>
+    <span style={{ alignSelf: "flex-start", background: "#f5ede8", color: "#8a4a3a", border: "1px solid #d4a090", borderRadius: "999px", padding: "0.25rem 0.875rem", fontSize: "0.68rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>{proj.tag || "Project"}</span>
+    <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+      {(proj as any).logo_url && (
+        <img src={(proj as any).logo_url} alt={proj.title} style={{ width: "52px", height: "52px", borderRadius: "14px", objectFit: "cover", flexShrink: 0 }} />
+      )}
+      <h3 style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.3rem", fontWeight: 400, color: "var(--foreground)", margin: 0 }}>{proj.title}</h3>
+    </div>
+    <hr className="divider" />
+    <p style={{ color: "var(--muted-fg)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0, flex: 1 }}>{proj.short_desc}</p>
+    <div style={{ marginTop: "auto", paddingTop: "0.375rem" }}>
+      {proj.status === "upcoming"
+        ? <span style={{ fontSize: "0.75rem", color: "var(--muted-fg)", letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.65 }}>Coming Soon</span>
+        : proj.link
+          ? <a href={proj.link} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ fontSize: "0.72rem", padding: "0.45rem 1.1rem" }}>{proj.link_label || "Visit Project"}</a>
+          : null}
+    </div>
+  </div>
+))}
         </div>
       </div>
       {activeModal && <Modal title={activeModal.title} content={activeModal.content} images={activeModal.images} videoUrl={activeModal.videoUrl} onClose={() => setActiveModal(null)} />}
