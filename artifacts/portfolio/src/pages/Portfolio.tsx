@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { supabase } from "@/lib/supabase";
 import { Github, Linkedin, Mail, X, Moon, Sun, Dribbble, Video, BookOpen, Pencil, Scissors, Globe, Film, Music as MusicIcon, BadgeCheck, Layers, Users, Cpu, Heart, ShieldCheck } from "lucide-react";
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -9,7 +10,7 @@ const navItems = [
   { label: "Hobbies", href: "#hobbies" },
   { label: "Future Goals", href: "#goals" },
   { label: "Journey", href: "#journey" },
-  { label: "Blog", href: "/blog" },
+  { label: "Gallery", href: "#gallery" },
 ];
 
 function useScrollReveal(active: boolean = true) {
@@ -64,7 +65,6 @@ function FloatingIcons() {
     { icon: "🧪", x: 55, y: 72, size: 1.0, duration: 22, delay: 14 },
     { icon: "📱", x: 3,  y: 55, size: 0.9, duration: 19, delay: 16 },
   ];
-
   return (
     <>
       <style>{`
@@ -74,24 +74,9 @@ function FloatingIcons() {
           100% { transform: translateY(0px)   rotate(0deg);  opacity: 0.06; }
         }
       `}</style>
-      <div style={{
-        position: "fixed", inset: 0,
-        pointerEvents: "none", zIndex: 0, overflow: "hidden",
-      }}>
+      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0, overflow: "hidden" }}>
         {icons.map((item, i) => (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: `${item.x}%`,
-              top: `${item.y}%`,
-              fontSize: `${item.size}rem`,
-              animation: `floatUp ${item.duration}s ease-in-out ${item.delay}s infinite`,
-              filter: "grayscale(1) sepia(0.5) brightness(0.7)",
-              opacity: 0.06,
-              userSelect: "none",
-            }}
-          >
+          <div key={i} style={{ position: "absolute", left: `${item.x}%`, top: `${item.y}%`, fontSize: `${item.size}rem`, animation: `floatUp ${item.duration}s ease-in-out ${item.delay}s infinite`, filter: "grayscale(1) sepia(0.5) brightness(0.7)", opacity: 0.06, userSelect: "none" }}>
             {item.icon}
           </div>
         ))}
@@ -107,21 +92,8 @@ function SplashScreen({ onDismiss }: { onDismiss: () => void }) {
     setTimeout(onDismiss, 500);
   };
   return (
-    <div
-      onClick={handleDismiss}
-      style={{
-        position: "fixed", inset: 0, zIndex: 9999,
-        background: "#fdf8f6",
-        display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center", gap: "1.5rem",
-        cursor: "pointer",
-        transition: "opacity 0.5s ease, transform 0.5s ease",
-        opacity: dismissing ? 0 : 1,
-        transform: dismissing ? "scale(0.95)" : "scale(1)",
-      }}
-    >
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"
-        style={{ width: "120px", height: "120px", animation: "splashBounce 0.8s ease forwards, splashFlip 1s ease 1.2s" }}>
+    <div onClick={handleDismiss} style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#fdf8f6", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1.5rem", cursor: "pointer", transition: "opacity 0.5s ease, transform 0.5s ease", opacity: dismissing ? 0 : 1, transform: dismissing ? "scale(0.95)" : "scale(1)" }}>
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style={{ width: "120px", height: "120px", animation: "splashBounce 0.8s ease forwards, splashFlip 1s ease 1.2s" }}>
         <g transform="translate(50,50) rotate(-15)">
           <circle cx="0" cy="0" r="48" fill="#5c3022"/>
           <line x1="-15" y1="-14" x2="-15" y2="-6" stroke="#fdf8f6" strokeWidth="4" strokeLinecap="round"/>
@@ -189,30 +161,20 @@ function Modal({ title, content, imageUrl, images, videoUrl, onClose }: ModalPro
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.5rem" }}>
           <h3 style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.3rem", fontWeight: 400, color: "var(--foreground)", margin: 0 }}>{title}</h3>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted-fg)", padding: "0.25rem", lineHeight: 1 }}>
-            <X size={17} />
-          </button>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted-fg)", padding: "0.25rem", lineHeight: 1 }}><X size={17} /></button>
         </div>
         <hr className="divider" style={{ marginBottom: "1.5rem" }} />
-        {videoUrl && (
-          <video src={videoUrl} controls style={{ width: "100%", borderRadius: "6px", border: "0.5px solid var(--border-color)", display: "block", marginBottom: images || imageUrl ? "1rem" : 0, background: "#000" }} />
-        )}
-        {imageUrl && (
-          <img src={imageUrl} alt={title} style={{ width: "100%", borderRadius: "6px", border: "0.5px solid var(--border-color)", display: "block" }} />
-        )}
+        {videoUrl && <video src={videoUrl} controls style={{ width: "100%", borderRadius: "6px", border: "0.5px solid var(--border-color)", display: "block", marginBottom: images || imageUrl ? "1rem" : 0, background: "#000" }} />}
+        {imageUrl && <img src={imageUrl} alt={title} style={{ width: "100%", borderRadius: "6px", border: "0.5px solid var(--border-color)", display: "block" }} />}
         {images && images.length > 0 && (
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            {images.map((src, i) => (
-              <img key={i} src={src} alt={`${title} ${i + 1}`} style={{ width: "100%", borderRadius: "6px", border: "0.5px solid var(--border-color)", display: "block" }} />
-            ))}
+            {images.map((src, i) => <img key={i} src={src} alt={`${title} ${i + 1}`} style={{ width: "100%", borderRadius: "6px", border: "0.5px solid var(--border-color)", display: "block" }} />)}
           </div>
         )}
         {content && (
           Array.isArray(content) ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem", marginTop: imageUrl || images ? "1.5rem" : 0 }}>
-              {content.map((para, i) => (
-                <p key={i} style={{ color: "var(--muted-fg)", fontSize: "0.9rem", lineHeight: "1.75", margin: 0 }}>{para}</p>
-              ))}
+              {content.map((para, i) => <p key={i} style={{ color: "var(--muted-fg)", fontSize: "0.9rem", lineHeight: "1.75", margin: 0 }}>{para}</p>)}
             </div>
           ) : (
             <p style={{ color: "var(--muted-fg)", fontSize: "0.9rem", lineHeight: "1.75", margin: 0, marginTop: imageUrl || images ? "1.5rem" : 0 }}>{content}</p>
@@ -234,28 +196,17 @@ function Navbar({ dark, toggleDark }: { dark: boolean; toggleDark: () => void })
     ? scrolled ? "rgba(26,13,10,0.96)" : "rgba(26,13,10,0.80)"
     : scrolled ? "rgba(253,248,246,0.96)" : "rgba(253,248,246,0.80)";
   return (
-    <nav style={{
-      position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
-      background: navBg,
-      backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)",
-      borderBottom: scrolled ? "0.5px solid var(--border-color)" : "0.5px solid transparent",
-      transition: "all 0.3s ease",
-    }}>
+    <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 50, background: navBg, backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderBottom: scrolled ? "0.5px solid var(--border-color)" : "0.5px solid transparent", transition: "all 0.3s ease" }}>
       <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 1.5rem", display: "flex", alignItems: "center", height: "52px", gap: "0.25rem", flexWrap: "nowrap", overflow: "hidden" }}>
         <button onClick={() => scrollTo("#home")} style={{ fontFamily: "var(--app-font-serif)", fontSize: "1.05rem", color: "#5c3022", letterSpacing: "0.06em", background: "none", border: "none", cursor: "pointer", padding: 0, marginRight: "0.5rem", flexShrink: 0, fontWeight: 700 }}>
           LAHARI
         </button>
         <div style={{ display: "flex", alignItems: "center", flex: 1, flexWrap: "nowrap", overflowX: "auto", justifyContent: "center", scrollbarWidth: "none" }}>
           {navItems.map((item) => (
-          <button
-            key={item.label}
-            className="nav-link"
-            onClick={() => item.href.startsWith("/") ? window.location.href = item.href : scrollTo(item.href)}
-            style={{ whiteSpace: "nowrap", fontSize: "0.68rem", padding: "0.25rem 0.5rem" }}
-        >
-          {item.label}
-          </button>
-      ))}
+            <button key={item.label} className="nav-link" onClick={() => item.href.startsWith("/") ? window.location.href = item.href : scrollTo(item.href)} style={{ whiteSpace: "nowrap", fontSize: "0.68rem", padding: "0.25rem 0.5rem" }}>
+              {item.label}
+            </button>
+          ))}
         </div>
         <button onClick={toggleDark} style={{ background: "none", border: "0.5px solid var(--border-color)", cursor: "pointer", color: "var(--muted-fg)", padding: "0.375rem", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s ease", width: "30px", height: "30px", flexShrink: 0 }} title={dark ? "Light mode" : "Dark mode"}>
           {dark ? <Sun size={13} /> : <Moon size={13} />}
@@ -268,17 +219,10 @@ function Navbar({ dark, toggleDark }: { dark: boolean; toggleDark: () => void })
 function Hero({ visible = false }: { visible?: boolean }) {
   const [emailModal, setEmailModal] = useState(false);
   const [copied, setCopied] = useState(false);
-  function Hero({ visible = false }: { visible?: boolean }) {
-  const [emailModal, setEmailModal] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [profileImg, setProfileImg] = useState(`${BASE}/profile.jpeg`); // ADD THIS
-
-  // ADD THIS useEffect
+  const [profileImg, setProfileImg] = useState(`${BASE}/profile.jpeg`);
   useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("site_settings").select("value").eq("key", "profile_image_url").single()
-        .then(({ data }) => { if (data?.value) setProfileImg(data.value); });
-    });
+    supabase.from("site_settings").select("value").eq("key", "profile_image_url").single()
+      .then(({ data }) => { if (data?.value) setProfileImg(data.value); });
   }, []);
   return (
     <section id="home" style={{ minHeight: "100vh", display: "flex", alignItems: "center", paddingTop: "58px", position: "relative", overflow: "hidden" }}>
@@ -342,10 +286,8 @@ function Hero({ visible = false }: { visible?: boolean }) {
 function About() {
   const [blocks, setBlocks] = useState<{label:string; text:string}[]>([]);
   useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("about").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setBlocks(data); });
-    });
+    supabase.from("about").select("*").order("order_index")
+      .then(({ data }) => { if (data && data.length > 0) setBlocks(data); });
   }, []);
   const staticBlocks = [
     { label: "The Spark", text: "Grew up endlessly curious about how things work — from circuits to code. ECE felt like the natural path to chase that curiosity." },
@@ -362,7 +304,7 @@ function About() {
         </h2>
         <div className="card" style={{ display: "flex", flexDirection: "column", gap: "0" }}>
           {items.map((item, i, arr) => (
-            <div key={i} style={{ display: "flex", gap: "1.25rem", paddingBottom: i < arr.length - 1 ? "1.5rem" : "1.5rem" }}>
+            <div key={i} style={{ display: "flex", gap: "1.25rem", paddingBottom: "1.5rem" }}>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0 }}>
                 <div style={{ width: "14px", height: "14px", borderRadius: "50%", background: "var(--primary)", marginTop: "4px", flexShrink: 0 }} />
                 {i < arr.length - 1 && <div style={{ width: "1px", flex: 1, background: "var(--border-color)", marginTop: "4px" }} />}
@@ -385,18 +327,16 @@ function Projects() {
   const [activeModal, setActiveModal] = useState<null | { title: string; content?: string | string[]; images?: string[]; videoUrl?: string }>(null);
   const [dbProjects, setDbProjects] = useState<{id:string; title:string; short_desc:string; tag:string; link:string; link_label:string; status:string}[]>([]);
   useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("projects").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setDbProjects(data); });
-    });
+    supabase.from("projects").select("*").order("order_index")
+      .then(({ data }) => { if (data && data.length > 0) setDbProjects(data); });
   }, []);
   const mindMateDesc = ["A platform designed to support students who experience emotional imbalance or frequent mood swings. The platform provides an AI companion that listens and offers supportive guidance, along with tasks and activities that help users build healthier habits and improve their emotional well-being."];
   const lineFollowerDesc = ["A line follower robot is an autonomous mobile system designed to detect and follow a predefined path, usually a black line on a white surface. This project uses DC motors for movement and basic sensors to guide navigation.", "The robot operates using infrared (IR) sensors that continuously detect the line's position. Based on sensor input, a microcontroller processes the data and controls the DC motors accordingly.", "This project demonstrates fundamental concepts of robotics such as sensor integration, motor control, and real-time decision-making."];
   const lfImages = [`${BASE}/lf1.jpeg`, `${BASE}/lf2.jpeg`, `${BASE}/lf3.jpeg`];
   const staticProjects = [
-    { tag: "Hardware", tagColor: "#f5ede8", tagText: "#8a4a3a", tagBorder: "#d4a090", iconBg: "#2a1a14", iconColor: "#fdf8f6", icon: <Cpu size={22} />, title: "Line Follower Robot", shortDesc: "An autonomous mobile system that detects and follows a predefined path using DC motors and IR sensors.", descPoints: undefined, actions: [{ label: "View more details", type: "text", onClick: () => setActiveModal({ title: "Line Follower Robot", content: lineFollowerDesc }) }, { label: "View Project", type: "primary", onClick: () => setActiveModal({ title: "Line Follower Robot — Build", images: lfImages, videoUrl: `${BASE}/lf-video.mp4` }) }] },
-    { tag: "AI · Wellness", tagColor: "#eafaf0", tagText: "#1e7a4a", tagBorder: "#a0d4b8", iconBg: "#fdeef0", iconColor: "#c0706a", icon: <Heart size={22} />, title: "Mind-Mate", shortDesc: "A platform designed to support students who experience emotional imbalance or frequent mood swings — powered by an AI companion and a rewards system.", descPoints: undefined, actions: [{ label: "View more details", type: "text", onClick: () => setActiveModal({ title: "Mind-Mate", content: mindMateDesc }) }, { label: "Visit Project", type: "primary-link", href: "https://mind-mate-orpin.vercel.app/" }] },
-    { tag: "Upcoming", tagColor: "#f5f5f5", tagText: "#4a4a4a", tagBorder: "#d0d0d0", iconBg: "#2a1a14", iconColor: "#fdf8f6", icon: <ShieldCheck size={22} />, title: "Velora", shortDesc: null, descPoints: ["Explores women's safety and how technology can create safer environments.", "A wearable safety concept designed as a stylish accessory that enables instant emergency alerts."], actions: [{ label: "Coming Soon", type: "muted", onClick: undefined }] },
+    { tag: "Hardware", tagColor: "#f5ede8", tagText: "#8a4a3a", tagBorder: "#d4a090", iconBg: "#2a1a14", iconColor: "#fdf8f6", icon: <Cpu size={22} />, title: "Line Follower Robot", shortDesc: "An autonomous mobile system that detects and follows a predefined path using DC motors and IR sensors.", descPoints: undefined as string[] | undefined, actions: [{ label: "View more details", type: "text", onClick: () => setActiveModal({ title: "Line Follower Robot", content: lineFollowerDesc }) }, { label: "View Project", type: "primary", onClick: () => setActiveModal({ title: "Line Follower Robot — Build", images: lfImages, videoUrl: `${BASE}/lf-video.mp4` }) }] },
+    { tag: "AI · Wellness", tagColor: "#eafaf0", tagText: "#1e7a4a", tagBorder: "#a0d4b8", iconBg: "#fdeef0", iconColor: "#c0706a", icon: <Heart size={22} />, title: "Mind-Mate", shortDesc: "A platform designed to support students who experience emotional imbalance or frequent mood swings — powered by an AI companion and a rewards system.", descPoints: undefined as string[] | undefined, actions: [{ label: "View more details", type: "text", onClick: () => setActiveModal({ title: "Mind-Mate", content: mindMateDesc }) }, { label: "Visit Project", type: "primary-link", href: "https://mind-mate-orpin.vercel.app/" }] },
+    { tag: "Upcoming", tagColor: "#f5f5f5", tagText: "#4a4a4a", tagBorder: "#d0d0d0", iconBg: "#2a1a14", iconColor: "#fdf8f6", icon: <ShieldCheck size={22} />, title: "Velora", shortDesc: null as string | null, descPoints: ["Explores women's safety and how technology can create safer environments.", "A wearable safety concept designed as a stylish accessory that enables instant emergency alerts."] as string[], actions: [{ label: "Coming Soon", type: "muted", onClick: undefined as (() => void) | undefined }] },
   ];
   return (
     <section id="projects" style={{ padding: "5rem 1.5rem", background: "var(--surface)" }}>
@@ -414,7 +354,7 @@ function Projects() {
               <hr className="divider" />
               {project.descPoints ? (
                 <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "0.6rem", flex: 1 }}>
-                  {project.descPoints.map((pt, i) => (<li key={i} style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}><span style={{ color: "var(--primary)", marginTop: "0.35rem", flexShrink: 0, fontSize: "0.65rem" }}>—</span><p style={{ color: "var(--foreground)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0 }}>{pt}</p></li>))}
+                  {project.descPoints.map((pt, i) => <li key={i} style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}><span style={{ color: "var(--primary)", marginTop: "0.35rem", flexShrink: 0, fontSize: "0.65rem" }}>—</span><p style={{ color: "var(--foreground)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0 }}>{pt}</p></li>)}
                 </ul>
               ) : (
                 <p style={{ color: "var(--muted-fg)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0, flex: 1 }}>{project.shortDesc}</p>
@@ -455,22 +395,16 @@ function Projects() {
 function Skills() {
   const [dbSkills, setDbSkills] = useState<{id:string; category:string; name:string; is_exploring:boolean}[]>([]);
   useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("skills").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setDbSkills(data); });
-    });
+    supabase.from("skills").select("*").order("order_index")
+      .then(({ data }) => { if (data && data.length > 0) setDbSkills(data); });
   }, []);
   const staticCategories = [
-    { label: "Core",     skills: ["C", "Python"],                                        exploring: ["IoT", "VLSI"] },
+    { label: "Core",     skills: ["C", "Python"],                                           exploring: ["IoT", "VLSI"] },
     { label: "Tools",    skills: ["GitHub", "Vercel", "Canva", "AI Studio", "Antigravity"], exploring: [] },
-    { label: "Hardware", skills: ["Arduino", "Sensors", "Basic Electronics"],             exploring: [] },
+    { label: "Hardware", skills: ["Arduino", "Sensors", "Basic Electronics"],               exploring: [] },
   ];
   const categories = dbSkills.length > 0
-    ? ["Core", "Tools", "Hardware"].map(cat => ({
-        label: cat,
-        skills:    dbSkills.filter(s => s.category === cat && !s.is_exploring).map(s => s.name),
-        exploring: dbSkills.filter(s => s.category === cat &&  s.is_exploring).map(s => s.name),
-      }))
+    ? ["Core", "Tools", "Hardware"].map(cat => ({ label: cat, skills: dbSkills.filter(s => s.category === cat && !s.is_exploring).map(s => s.name), exploring: dbSkills.filter(s => s.category === cat && s.is_exploring).map(s => s.name) }))
     : staticCategories;
   return (
     <section id="skills" style={{ padding: "5rem 1.5rem" }}>
@@ -504,14 +438,10 @@ function Experience() {
   const [certModal, setCertModal] = useState(false);
   const [dbExperience, setDbExperience] = useState<{id:string; role:string; company:string; duration:string; description:string}[]>([]);
   const certUrl = `${BASE}/hackforge-certificate.png`;
-
   useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("experience").select("*").order("order_index")
-        .then(({ data }) => { if (data) setDbExperience(data); });
-    });
+    supabase.from("experience").select("*").order("order_index")
+      .then(({ data }) => { if (data) setDbExperience(data); });
   }, []);
-
   return (
     <section id="experience" style={{ padding: "5rem 1.5rem", background: "var(--surface)" }}>
       <div className="reveal" style={{ maxWidth: "720px", margin: "0 auto" }}>
@@ -533,9 +463,7 @@ function Experience() {
               )}
             </div>
           ))}
-          {dbExperience.length === 0 && (
-            <p style={{ color: "var(--muted-fg)", textAlign: "center", padding: "2rem" }}>No experience entries yet.</p>
-          )}
+          {dbExperience.length === 0 && <p style={{ color: "var(--muted-fg)", textAlign: "center", padding: "2rem" }}>No experience entries yet.</p>}
         </div>
       </div>
       {certModal && <Modal title="Hackforge Certificate" imageUrl={certUrl} onClose={() => setCertModal(false)} />}
@@ -546,20 +474,18 @@ function Experience() {
 function Hobbies() {
   const [dbHobbies, setDbHobbies] = useState<{id:string; title:string; description:string; badge:string}[]>([]);
   useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("hobbies").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setDbHobbies(data); });
-    });
+    supabase.from("hobbies").select("*").order("order_index")
+      .then(({ data }) => { if (data && data.length > 0) setDbHobbies(data); });
   }, []);
   const staticHobbies = [
-    { icon: <Dribbble size={20} />, title: "Basketball",         desc: "I'm a basketball player — on the court is where I feel most alive", badge: "PLAYER" },
-    { icon: <Video size={20} />,    title: "Badminton",          desc: "Fast rallies & outdoor fun",                                          badge: null },
-    { icon: <BookOpen size={20} />, title: "Reading",            desc: "Romantic novels & storytelling",                                      badge: null },
-    { icon: <Pencil size={20} />,   title: "Drawing",            desc: "Sketching & visual expression",                                       badge: null },
-    { icon: <Scissors size={20} />, title: "Craft work",         desc: "Making things with my hands",                                         badge: null },
-    { icon: <Globe size={20} />,    title: "Outdoor activities", desc: "Exploring & staying active outside",                                  badge: null },
-    { icon: <Film size={20} />,     title: "Films",              desc: "Cinema, stories & everything in between",                             badge: null },
-    { icon: <MusicIcon size={20} />,title: "Music",              desc: "Good music for every mood",                                           badge: null },
+    { icon: <Dribbble size={20} />,  title: "Basketball",         desc: "I'm a basketball player — on the court is where I feel most alive", badge: "PLAYER" },
+    { icon: <Video size={20} />,     title: "Badminton",          desc: "Fast rallies & outdoor fun",                                          badge: null },
+    { icon: <BookOpen size={20} />,  title: "Reading",            desc: "Romantic novels & storytelling",                                      badge: null },
+    { icon: <Pencil size={20} />,    title: "Drawing",            desc: "Sketching & visual expression",                                       badge: null },
+    { icon: <Scissors size={20} />,  title: "Craft work",         desc: "Making things with my hands",                                         badge: null },
+    { icon: <Globe size={20} />,     title: "Outdoor activities", desc: "Exploring & staying active outside",                                  badge: null },
+    { icon: <Film size={20} />,      title: "Films",              desc: "Cinema, stories & everything in between",                             badge: null },
+    { icon: <MusicIcon size={20} />, title: "Music",              desc: "Good music for every mood",                                           badge: null },
   ];
   const hobbies = dbHobbies.length > 0
     ? dbHobbies.map(h => ({ icon: <Heart size={20} />, title: h.title, desc: h.description, badge: h.badge || null }))
@@ -575,16 +501,10 @@ function Hobbies() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1.25rem" }}>
           {hobbies.map((hobby) => (
             <div key={hobby.title} className="card" style={{ background: "var(--background)", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-              <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fdf8f6" }}>
-                {hobby.icon}
-              </div>
+              <div style={{ width: "44px", height: "44px", borderRadius: "12px", background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fdf8f6" }}>{hobby.icon}</div>
               <h3 style={{ fontFamily: "var(--app-font-sans)", fontSize: "1rem", fontWeight: 500, color: "var(--foreground)", margin: 0 }}>{hobby.title}</h3>
               <p style={{ color: "var(--muted-fg)", fontSize: "0.86rem", lineHeight: 1.7, margin: 0 }}>{hobby.desc}</p>
-              {hobby.badge && (
-                <span style={{ display: "inline-block", alignSelf: "flex-start", fontSize: "0.65rem", letterSpacing: "0.1em", border: "0.5px solid var(--border-color)", borderRadius: "999px", padding: "0.25rem 0.75rem", color: "var(--muted-fg)", marginTop: "0.25rem" }}>
-                  {hobby.badge}
-                </span>
-              )}
+              {hobby.badge && <span style={{ display: "inline-block", alignSelf: "flex-start", fontSize: "0.65rem", letterSpacing: "0.1em", border: "0.5px solid var(--border-color)", borderRadius: "999px", padding: "0.25rem 0.75rem", color: "var(--muted-fg)", marginTop: "0.25rem" }}>{hobby.badge}</span>}
             </div>
           ))}
         </div>
@@ -596,15 +516,13 @@ function Hobbies() {
 function FutureGoals() {
   const [dbGoals, setDbGoals] = useState<{id:string; badge:string; description:string; color:string; text_color:string; border_color:string}[]>([]);
   useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("future_goals").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setDbGoals(data); });
-    });
+    supabase.from("future_goals").select("*").order("order_index")
+      .then(({ data }) => { if (data && data.length > 0) setDbGoals(data); });
   }, []);
   const staticGoals = [
-    { badge: "Career Goal",  color: "#fdecea", textColor: "#c0392b", borderColor: "#f5b7b1", icon: <BadgeCheck size={13} />, desc: "Achieve a strong score in GATE and secure an opportunity to contribute to national defense by joining DRDO." },
-    { badge: "Venture",      color: "#eafaf1", textColor: "#1e8449", borderColor: "#a9dfbf", icon: <Layers size={13} />,     desc: "Aspire to become an entrepreneur by transforming my project, Velora, into a real-time, practical implementation." },
-    { badge: "Beyond Tech",  color: "#eaf4fb", textColor: "#1a5276", borderColor: "#a9cce3", icon: <Users size={13} />,      desc: "Hope to establish an NPO dedicated to supporting underprivileged children and making a meaningful impact beyond technology." },
+    { badge: "Career Goal", color: "#fdecea", textColor: "#c0392b", borderColor: "#f5b7b1", icon: <BadgeCheck size={13} />, desc: "Achieve a strong score in GATE and secure an opportunity to contribute to national defense by joining DRDO." },
+    { badge: "Venture",     color: "#eafaf1", textColor: "#1e8449", borderColor: "#a9dfbf", icon: <Layers size={13} />,     desc: "Aspire to become an entrepreneur by transforming my project, Velora, into a real-time, practical implementation." },
+    { badge: "Beyond Tech", color: "#eaf4fb", textColor: "#1a5276", borderColor: "#a9cce3", icon: <Users size={13} />,      desc: "Hope to establish an NPO dedicated to supporting underprivileged children and making a meaningful impact beyond technology." },
   ];
   const goals = dbGoals.length > 0
     ? dbGoals.map(g => ({ badge: g.badge, color: g.color, textColor: g.text_color, borderColor: g.border_color, icon: <BadgeCheck size={13} />, desc: g.description }))
@@ -636,21 +554,19 @@ function FutureGoals() {
 function Journey() {
   const [dbJourney, setDbJourney] = useState<{id:string; type:string; content:string; order_index:number}[]>([]);
   useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("journey").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setDbJourney(data); });
-    });
+    supabase.from("journey").select("*").order("order_index")
+      .then(({ data }) => { if (data && data.length > 0) setDbJourney(data); });
   }, []);
   const staticParagraphs = [
     "I grew up in a single-parent household, raised by my mother. For a long time, I lacked direction and consistency — I would give up too easily and not take my responsibilities seriously enough.",
-    "My mother always wanted a passionate, studious, and well-mannered child. What she got was someone lazy, mischievous, and consistently inconsistent.",
-    "I appeared for the NDA examination twice, aspiring to join the Indian Navy, but could not clear the first stage either time.",
-    "A considerable amount was invested in my intermediate education — approximately 8 lakhs — yet I was unable to score 90%.",
+    "My mother always wanted a passionate, studious, and well-mannered child. What she got was someone lazy, mischievous, and consistently inconsistent. That gap between who she hoped I would be and who I actually was — I felt it, even when I pretended not to.",
+    "I appeared for the NDA examination twice, aspiring to join the Indian Navy, but could not clear the first stage either time. I participated in numerous Olympiad examinations throughout school without qualifying a single one. These experiences led me to doubt my own abilities significantly.",
+    "A considerable amount was invested in my intermediate education — approximately 8 lakhs — yet I was unable to score 90%. That made me feel like I wasn't doing justice to the opportunities I was given.",
     "Alongside academics, I was involved in sports — basketball and kho-kho. Not even a single win to my name — but those experiences instilled in me the discipline to keep going despite setbacks.",
-    "My family had expectations from me, and I often felt like I wasn't meeting them. But things started to change when I qualified EAMCET with very limited preparation.",
+    "My family had expectations from me, and I often felt like I wasn't meeting them. But things started to change when I qualified EAMCET with very limited preparation. That moment made my family slowly start believing in me, and it made everyone including me realize that I had potential — I just wasn't using it properly.",
     "Getting selected as an intern at EvolveX meant a lot — after all the failures, it felt like a step forward.",
-    "There was one moment that stayed with me. My mother once said that instead of spending so much on me, the same could have helped a hardworking child who needed it more.",
-    "I didn't take it as discouragement — I took it as responsibility.",
+    "There was one moment that stayed with me. My mother once said that instead of spending so much on me, the same could have helped a hardworking child who needed it more. That line didn't leave me.",
+    "I didn't take it as discouragement — I took it as responsibility. Someday, I want to build something meaningful and give back by starting a non-profit for children who don't have the opportunities I had.",
     "Over time, I started reflecting on myself and decided to change. I'm now working on becoming more focused, disciplined, and consistent.",
   ];
   const staticQuote = "Today, my goals are clear: improve my skills, prepare for GATE, work towards opportunities like DRDO, build Velora into something real, and give back through that non-profit. Most importantly, I want to make my mother proud.";
@@ -663,12 +579,40 @@ function Journey() {
         <h2 className="section-title" style={{ textAlign: "center", marginBottom: "0.75rem" }}>My Journey</h2>
         <p style={{ textAlign: "center", fontStyle: "italic", color: "var(--muted-fg)", fontSize: "0.88rem", marginBottom: "3rem", opacity: 0.75 }}>"A story of failure."</p>
         <div className="card" style={{ display: "flex", flexDirection: "column", gap: "1.125rem" }}>
-          {paragraphs.map((para, i) => (
-            <p key={i} style={{ color: "var(--foreground)", fontSize: "0.9rem", lineHeight: 1.85, margin: 0 }}>{para}</p>
-          ))}
+          {paragraphs.map((para, i) => <p key={i} style={{ color: "var(--foreground)", fontSize: "0.9rem", lineHeight: 1.85, margin: 0 }}>{para}</p>)}
           <blockquote style={{ margin: "0.5rem 0 0", padding: "1.125rem 1.5rem", borderLeft: "3px solid var(--primary)", background: "var(--surface)", borderRadius: "0 6px 6px 0" }}>
             <p style={{ fontFamily: "var(--app-font-serif)", fontStyle: "italic", fontSize: "0.975rem", lineHeight: 1.85, color: "var(--foreground)", margin: 0 }}>{quote}</p>
           </blockquote>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Gallery() {
+  const [images, setImages] = useState<{id:string; title:string; category:string; image_url:string}[]>([]);
+  useEffect(() => {
+    supabase.from("gallery").select("*").order("order_index")
+      .then(({ data }) => { if (data && data.length > 0) setImages(data); });
+  }, []);
+  if (images.length === 0) return null;
+  return (
+    <section id="gallery" style={{ padding: "5rem 1.5rem", background: "var(--surface)" }}>
+      <div className="reveal" style={{ maxWidth: "1000px", margin: "0 auto" }}>
+        <p className="label-upper" style={{ textAlign: "center", marginBottom: "1.5rem" }}>Captured Moments</p>
+        <h2 className="section-title" style={{ textAlign: "center", marginBottom: "3rem" }}>Gallery</h2>
+        <div style={{ columns: "3 200px", gap: "1rem" }}>
+          {images.map(img => (
+            <div key={img.id} style={{ breakInside: "avoid", marginBottom: "1rem", borderRadius: "12px", overflow: "hidden", border: "0.5px solid var(--border-color)" }}>
+              <img src={img.image_url} alt={img.title} style={{ width: "100%", display: "block" }} />
+              {img.title && (
+                <div style={{ padding: "0.625rem 0.875rem", background: "var(--background)" }}>
+                  <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--muted-fg)" }}>{img.title}</p>
+                  {img.category && <p style={{ margin: "0.1rem 0 0", fontSize: "0.68rem", color: "var(--primary)", textTransform: "uppercase", letterSpacing: "0.08em" }}>{img.category}</p>}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -694,8 +638,8 @@ function Contact() {
     }
   };
   const links = [
-    { icon: <Github size={18} />,   label: "GitHub",   href: "https://github.com/laharixx908-star",                          display: "laharixx908-star" },
-    { icon: <Linkedin size={18} />, label: "LinkedIn", href: "https://www.linkedin.com/in/sai-lahari-reddy-b-799818396",     display: "sai-lahari-reddy-b" },
+    { icon: <Github size={18} />,   label: "GitHub",   href: "https://github.com/laharixx908-star",                               display: "laharixx908-star" },
+    { icon: <Linkedin size={18} />, label: "LinkedIn", href: "https://www.linkedin.com/in/sai-lahari-reddy-b-799818396",          display: "sai-lahari-reddy-b" },
     { icon: <Mail size={18} />,     label: "Email",    href: "https://mail.google.com/mail/?view=cm&to=laharicareer.19@gmail.com", display: "laharicareer.19@gmail.com" },
   ];
   return (
@@ -751,39 +695,6 @@ function Contact() {
     </section>
   );
 }
-function Gallery() {
-  const [images, setImages] = useState<{id:string; title:string; category:string; image_url:string}[]>([]);
-
-  useEffect(() => {
-    import("@/lib/supabase").then(({ supabase }) => {
-      supabase.from("gallery").select("*").order("order_index")
-        .then(({ data }) => { if (data && data.length > 0) setImages(data); });
-    });
-  }, []);
-
-  if (images.length === 0) return null;
-
-  return (
-    <section id="gallery" style={{ padding: "5rem 1.5rem" }}>
-      <div className="reveal" style={{ maxWidth: "1000px", margin: "0 auto" }}>
-        <p className="label-upper" style={{ textAlign: "center", marginBottom: "1.5rem" }}>Captured Moments</p>
-        <h2 className="section-title" style={{ textAlign: "center", marginBottom: "3rem" }}>Gallery</h2>
-        <div style={{ columns: "3 200px", gap: "1rem" }}>
-          {images.map(img => (
-            <div key={img.id} style={{ breakInside: "avoid", marginBottom: "1rem", borderRadius: "12px", overflow: "hidden", border: "0.5px solid var(--border-color)" }}>
-              <img src={img.image_url} alt={img.title} style={{ width: "100%", display: "block" }} />
-              {img.title && (
-                <div style={{ padding: "0.625rem 0.875rem", background: "var(--surface)" }}>
-                  <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--muted-fg)" }}>{img.title}</p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function Footer({ dark }: { dark: boolean }) {
   return (
@@ -794,7 +705,6 @@ function Footer({ dark }: { dark: boolean }) {
     </footer>
   );
 }
-
 
 export default function Portfolio() {
   const [dark, setDark] = useState(false);
@@ -811,10 +721,10 @@ export default function Portfolio() {
       <Projects />
       <Skills />
       <Experience />
-      <Gallery />
       <Hobbies />
       <FutureGoals />
       <Journey />
+      <Gallery />
       <Contact />
       <Footer dark={dark} />
     </div>
