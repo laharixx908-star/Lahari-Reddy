@@ -9,7 +9,6 @@ const navItems = [
   { label: "Skills", href: "#skills" },
   { label: "Hobbies", href: "#hobbies" },
   { label: "Future Goals", href: "#goals" },
-  { label: "Journey", href: "#journey" },
   { label: "Gallery", href: "#gallery" },
 ];
 
@@ -551,44 +550,6 @@ function FutureGoals() {
   );
 }
 
-function Journey() {
-  const [dbJourney, setDbJourney] = useState<{id:string; type:string; content:string; order_index:number}[]>([]);
-  useEffect(() => {
-    supabase.from("journey").select("*").order("order_index")
-      .then(({ data }) => { if (data && data.length > 0) setDbJourney(data); });
-  }, []);
-  const staticParagraphs = [
-    "I grew up in a single-parent household, raised by my mother. For a long time, I lacked direction and consistency — I would give up too easily and not take my responsibilities seriously enough.",
-    "My mother always wanted a passionate, studious, and well-mannered child. What she got was someone lazy, mischievous, and consistently inconsistent. That gap between who she hoped I would be and who I actually was — I felt it, even when I pretended not to.",
-    "I appeared for the NDA examination twice, aspiring to join the Indian Navy, but could not clear the first stage either time. I participated in numerous Olympiad examinations throughout school without qualifying a single one. These experiences led me to doubt my own abilities significantly.",
-    "A considerable amount was invested in my intermediate education — approximately 8 lakhs — yet I was unable to score 90%. That made me feel like I wasn't doing justice to the opportunities I was given.",
-    "Alongside academics, I was involved in sports — basketball and kho-kho. Not even a single win to my name — but those experiences instilled in me the discipline to keep going despite setbacks.",
-    "My family had expectations from me, and I often felt like I wasn't meeting them. But things started to change when I qualified EAMCET with very limited preparation. That moment made my family slowly start believing in me, and it made everyone including me realize that I had potential — I just wasn't using it properly.",
-    "Getting selected as an intern at EvolveX meant a lot — after all the failures, it felt like a step forward.",
-    "There was one moment that stayed with me. My mother once said that instead of spending so much on me, the same could have helped a hardworking child who needed it more. That line didn't leave me.",
-    "I didn't take it as discouragement — I took it as responsibility. Someday, I want to build something meaningful and give back by starting a non-profit for children who don't have the opportunities I had.",
-    "Over time, I started reflecting on myself and decided to change. I'm now working on becoming more focused, disciplined, and consistent.",
-  ];
-  const staticQuote = "Today, my goals are clear: improve my skills, prepare for GATE, work towards opportunities like DRDO, build Velora into something real, and give back through that non-profit. Most importantly, I want to make my mother proud.";
-  const paragraphs = dbJourney.length > 0 ? dbJourney.filter(j => j.type === "paragraph").map(j => j.content) : staticParagraphs;
-  const quote = dbJourney.length > 0 ? (dbJourney.find(j => j.type === "quote")?.content || staticQuote) : staticQuote;
-  return (
-    <section id="journey" style={{ padding: "5rem 1.5rem" }}>
-      <div className="reveal" style={{ maxWidth: "720px", margin: "0 auto" }}>
-        <p className="label-upper" style={{ textAlign: "center", marginBottom: "1.5rem" }}>Personal Narrative</p>
-        <h2 className="section-title" style={{ textAlign: "center", marginBottom: "0.75rem" }}>My Journey</h2>
-        <p style={{ textAlign: "center", fontStyle: "italic", color: "var(--muted-fg)", fontSize: "0.88rem", marginBottom: "3rem", opacity: 0.75 }}>"A story of failure."</p>
-        <div className="card" style={{ display: "flex", flexDirection: "column", gap: "1.125rem" }}>
-          {paragraphs.map((para, i) => <p key={i} style={{ color: "var(--foreground)", fontSize: "0.9rem", lineHeight: 1.85, margin: 0 }}>{para}</p>)}
-          <blockquote style={{ margin: "0.5rem 0 0", padding: "1.125rem 1.5rem", borderLeft: "3px solid var(--primary)", background: "var(--surface)", borderRadius: "0 6px 6px 0" }}>
-            <p style={{ fontFamily: "var(--app-font-serif)", fontStyle: "italic", fontSize: "0.975rem", lineHeight: 1.85, color: "var(--foreground)", margin: 0 }}>{quote}</p>
-          </blockquote>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Gallery() {
   const [images, setImages] = useState<{id:string; title:string; category:string; image_url:string}[]>([]);
   useEffect(() => {
@@ -723,7 +684,6 @@ export default function Portfolio() {
       <Experience />
       <Hobbies />
       <FutureGoals />
-      <Journey />
       <Gallery />
       <Contact />
       <Footer dark={dark} />
